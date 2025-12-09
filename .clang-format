@@ -1,0 +1,6 @@
+BasedOnStyle: LLVM
+LineEnding: LF
+ColumnLimit: 0
+AllowShortFunctionsOnASingleLine: None
+UseTab: Always
+TabWidth: 4
