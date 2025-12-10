@@ -2,5 +2,6 @@ BasedOnStyle: LLVM
 LineEnding: LF
 ColumnLimit: 0
 AllowShortFunctionsOnASingleLine: None
-UseTab: Always
+UseTab: ForIndentation
 TabWidth: 4
+IndentWidth: 4
