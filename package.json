@@ -1,5 +1,5 @@
 {
-    "name": "blocky",
+    "name": "breuer",
     "author": "fishy",
     "version": "1.0.0",
     "keywords": [
@@ -13,7 +13,7 @@
         "configurable"
     ],
     "pebble": {
-        "displayName": "blocky",
+        "displayName": "breuer",
         "uuid": "34f66fee-7d32-4ec6-b4f2-6184ceefd667",
         "sdkVersion": "3",
         "enableMultiJS": true,
