@@ -1,28 +1,49 @@
 {
-  "name": "blocky",
-  "author": "fishy",
-  "version": "1.0.0",
-  "keywords": ["pebble-watchface"],
-  "private": true,
-  "dependencies": {},
-  "pebble": {
-    "displayName": "blocky",
-    "uuid": "34f66fee-7d32-4ec6-b4f2-6184ceefd667",
-    "sdkVersion": "3",
-    "enableMultiJS": true,
-    "targetPlatforms": [
-      "aplite",
-      "basalt",
-      "chalk",
-      "diorite",
-      "emery",
-      "flint"
+    "name": "blocky",
+    "author": "fishy",
+    "version": "1.0.0",
+    "keywords": [
+        "pebble-watchface"
     ],
-    "watchapp": {
-      "watchface": true
+    "private": true,
+    "dependencies": {
+        "pebble-clay": "^1.0.4"
     },
-    "resources": {
-      "media": []
+    "capabilities": [
+        "configurable"
+    ],
+    "pebble": {
+        "displayName": "blocky",
+        "uuid": "34f66fee-7d32-4ec6-b4f2-6184ceefd667",
+        "sdkVersion": "3",
+        "enableMultiJS": true,
+        "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "emery"
+        ],
+        "watchapp": {
+            "watchface": true
+        },
+        "resources": {
+            "media": []
+        },
+        "messageKeys": [
+            "background_color",
+            "color1",
+            "color2",
+            "color3",
+            "color4",
+            "hollow_on_disconnect",
+            "show_battery_bar",
+            "battery_bar_animation_speed",
+            "battery_bar_thickness",
+            "battery_bar_color",
+            "battery_bar_critical_color",
+            "battery_bar_charging_color",
+            "battery_bar_plugged_color"
+        ]
     }
-  }
 }
