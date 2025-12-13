@@ -7,6 +7,8 @@ static Layer *s_battery_layer = NULL;
 static tm s_time;
 
 // #define NUMBER_TEST_MODE
+// #define FAKE_HOUR 12
+// #define FAKE_MINUTE 29
 
 #define DRAW_RECT(m_x, m_y, m_w, m_h)                                                                                                                                       \
 	if (hollow) {                                                                                                                                                           \
@@ -231,7 +233,12 @@ static const NumberDrawer numbers[] = {
 static const size_t numbers_length = sizeof(numbers) / sizeof(NumberDrawer);
 
 static void main_layer_time_tick_handler(struct tm *tick_time, TimeUnits units_changed) {
+#if defined(FAKE_HOUR) && defined(FAKE_MINUTE)
+	s_time.tm_hour = FAKE_HOUR;
+	s_time.tm_min = FAKE_MINUTE;
+#else
 	s_time = *tick_time;
+#endif
 	layer_mark_dirty(s_main_layer);
 }
 
@@ -269,15 +276,19 @@ static void bluetooth_handler(bool connected) {
 	layer_mark_dirty(s_main_layer);
 }
 
-static void recreate_battery_layer();
+static GRect get_battery_layer_bounds() {
+	Layer *window_layer = window_get_root_layer(s_window);
+	GRect bounds = layer_get_bounds(window_layer);
+#ifdef PBL_ROUND
+	return bounds;
+#else
+	return (GRect){ { bounds.origin.x, bounds.origin.y + bounds.size.h - settings.battery_bar_thickness }, bounds.size };
+#endif
+}
 
 static void settings_changed() {
 	layer_mark_dirty(s_main_layer);
-	// recreate_battery_layer();
-	Layer *window_layer = window_get_root_layer(s_window);
-	GRect bounds = layer_get_bounds(window_layer);
-	GRect battery_bounds = (GRect){ { bounds.origin.x, bounds.origin.y + bounds.size.h - settings.battery_bar_thickness }, bounds.size };
-	layer_set_frame(s_battery_layer, battery_bounds);
+	layer_set_frame(s_battery_layer, get_battery_layer_bounds());
 }
 
 static GFont font = NULL;
@@ -347,8 +358,25 @@ static void battery_layer_update_handler(Layer *layer, GContext *ctx) {
 	if (!settings.show_battery_bar) {
 		return;
 	}
-	GSize size = layer_get_bounds(layer).size;
+	GRect bounds = layer_get_bounds(layer);
+	GSize size = bounds.size;
 	graphics_context_set_fill_color(ctx, get_battery_bar_color());
+#ifdef PBL_ROUND
+	int bar_width = TRIG_MAX_ANGLE / 10 * last_battery_state.charge_percent / 10;
+	if (is_battery_charging()) {
+		const int rect_width = settings.battery_bar_thickness * DEG_TO_TRIGANGLE(10);
+		battery_x_offset = (battery_x_offset + DEG_TO_TRIGANGLE(1)) % rect_width;
+		int x = battery_x_offset;
+		for (; x + rect_width < bar_width; x += rect_width) {
+			graphics_fill_radial(ctx, bounds, GOvalScaleModeFitCircle, settings.battery_bar_thickness, x, x + rect_width / 2);
+		}
+		graphics_fill_radial(ctx, bounds, GOvalScaleModeFitCircle, settings.battery_bar_thickness, 0, battery_x_offset - rect_width / 2);
+		graphics_fill_radial(ctx, bounds, GOvalScaleModeFitCircle, settings.battery_bar_thickness, x, x + mini((bar_width - x), rect_width / 2));
+	} else {
+		graphics_fill_rect(ctx, GRect(0, 0, bar_width, size.h), 0, 0);
+		graphics_fill_radial(ctx, bounds, GOvalScaleModeFitCircle, settings.battery_bar_thickness, 0, bar_width);
+	}
+#else
 	int bar_width = size.w * last_battery_state.charge_percent / 100;
 	if (is_battery_charging()) {
 		const int rect_width = settings.battery_bar_thickness * 6;
@@ -362,16 +390,15 @@ static void battery_layer_update_handler(Layer *layer, GContext *ctx) {
 	} else {
 		graphics_fill_rect(ctx, GRect(0, 0, bar_width, size.h), 0, 0);
 	}
+#endif
 }
 
-static void recreate_battery_layer() {
+static void create_battery_layer() {
 	if (s_battery_layer != NULL) {
 		layer_destroy(s_battery_layer);
 	}
 	Layer *window_layer = window_get_root_layer(s_window);
-	GRect bounds = layer_get_bounds(window_layer);
-	GRect battery_bounds = (GRect){ { bounds.origin.x, bounds.origin.y + bounds.size.h - settings.battery_bar_thickness }, bounds.size };
-	s_battery_layer = layer_create(battery_bounds);
+	s_battery_layer = layer_create(get_battery_layer_bounds());
 	layer_add_child(window_layer, s_battery_layer);
 	layer_set_update_proc(s_battery_layer, battery_layer_update_handler);
 }
@@ -384,7 +411,7 @@ static void window_load(Window *window) {
 	layer_add_child(window_layer, s_main_layer);
 	layer_set_update_proc(s_main_layer, layer_update_handler);
 
-	recreate_battery_layer();
+	create_battery_layer();
 
 #ifdef NUMBER_TEST_MODE
 	tick_timer_service_subscribe(SECOND_UNIT, main_layer_time_tick_handler);
